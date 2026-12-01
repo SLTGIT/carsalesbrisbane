@@ -38,6 +38,24 @@ function parseIntOrNull(s: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * Buyers (and our own links) say "SUV", but the stock feed files SUVs under
+ * "Wagon" and never uses "SUV". Map such aliases to the feed's value so any
+ * `bodyType=SUV` link shows the Wagon stock instead of 0 cars.
+ */
+const BODY_TYPE_ALIASES: Record<string, string> = {
+  suv: "Wagon",
+};
+
+export function canonicalBodyType(bodyType: string): string {
+  const t = bodyType.trim();
+  return BODY_TYPE_ALIASES[t.toLowerCase()] ?? t;
+}
+
+function canonicalBodyTypes(bodyTypes: string[]): string[] {
+  return [...new Set(bodyTypes.map(canonicalBodyType).filter(Boolean))];
+}
+
 const SORTS: InventorySort[] = [
   "new-arrival",
   "best",
@@ -66,7 +84,7 @@ export function parseInventorySearchParams(
     condition: toStr(raw.condition),
     make: makeRaw ? makeRaw.toLowerCase() : "",
     model: modelRaw ? modelRaw.toLowerCase() : "",
-    bodyType: toStrArray(raw.bodyType),
+    bodyType: canonicalBodyTypes(toStrArray(raw.bodyType)),
     fuelType: toStrArray(raw.fuelType),
     bodyColour: toStrArray(raw.bodyColour),
     driveType: toStrArray(raw.driveType),
@@ -126,6 +144,8 @@ export function filterDealerVehicles(
   f: InventoryFilterState
 ): DealerVehicle[] {
   const q = f.q.trim().toLowerCase();
+  // Also covers filter states built in code (not parsed from a URL).
+  const bodyTypes = canonicalBodyTypes(f.bodyType);
 
   return vehicles.filter((v) => {
     if (f.condition && norm(v.Condition) !== f.condition) return false;
@@ -136,9 +156,9 @@ export function filterDealerVehicles(
       return false;
     if (f.model.trim() && norm(v.Model).toLowerCase() !== f.model.trim().toLowerCase())
       return false;
-    if (f.bodyType.length > 0) {
+    if (bodyTypes.length > 0) {
       const b = norm(v.BodyType);
-      if (!b || !f.bodyType.includes(b)) return false;
+      if (!b || !bodyTypes.includes(b)) return false;
     }
     if (f.fuelType.length > 0) {
       // Match the corrected powertrain, so the "Hybrid" facet actually returns

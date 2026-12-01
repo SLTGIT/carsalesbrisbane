@@ -92,6 +92,32 @@
 }
 
 /*
+  0-result search: popular searches + "find me something similar" form
+  instead of an empty box.
+*/
+.inventory-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.inventory-empty__chips .inventory-quick-chips {
+  margin: 0;
+}
+
+.inventory-empty__form {
+  max-width: 720px;
+}
+
+.inventory-empty-feed {
+  margin-bottom: 1rem;
+}
+
+/*
   Quick-start categories above the results. Buyers who do not know the exact
   model still know their budget, fuel or body shape.
 */

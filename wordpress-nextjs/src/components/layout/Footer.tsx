@@ -89,7 +89,7 @@ export default async function Footer() {
             <h3 className="h5 fw-bold">Used Cars</h3>
             <ul className={`${styles.footerNav} mb-0`}>
               <li>
-                <Link href="/search/4x4" className={styles.footerLink}>
+                <Link href="/search/4wd" className={styles.footerLink}>
                   Used 4x4 Cars for Sale
                 </Link>
               </li>

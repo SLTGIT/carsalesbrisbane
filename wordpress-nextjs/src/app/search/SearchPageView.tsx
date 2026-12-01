@@ -33,6 +33,7 @@ import InventoryPagination from "@/components/vehicles/InventoryPagination";
 import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
 import InventorySrpVehicleGrid from "@/components/vehicles/InventorySrpVehicleGrid";
 import InventoryQuickChips from "@/components/vehicles/InventoryQuickChips";
+import InventoryEmptyState from "@/components/vehicles/InventoryEmptyState";
 import { getQuickSearchChips } from "@/lib/inventory/quick-search-chips";
 import { warmVehicleVdpCachesForVehicles } from "@/lib/openai/warmVehicleVdpCache";
 import { InventorySearchUrlProvider } from "@/components/vehicles/InventorySearchUrlContext";
@@ -113,6 +114,7 @@ export default async function SearchPageView({
   const facets = buildInventoryFacets(all, effectiveFilters);
   const sorted = sortDealerVehicles(filtered, effectiveFilters.sort);
   const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+  const quickChips = getQuickSearchChips(all);
 
   if (effectiveFilters.page > totalPages) {
     redirect(
@@ -322,7 +324,8 @@ export default async function SearchPageView({
             )}
           </nav>
 
-          <InventoryQuickChips chips={getQuickSearchChips(all)} />
+          {/* On an empty search the chips move into the empty state instead. */}
+          {sorted.length > 0 ? <InventoryQuickChips chips={quickChips} /> : null}
 
           <div className="inventory-srp-layout">
             <InventoryFiltersSidebar facets={facets} bounds={bounds} />
@@ -337,26 +340,22 @@ export default async function SearchPageView({
               <InventorySearchBar />
 
               {sorted.length === 0 ? (
-                <div className="inventory-empty">
+                <>
                   {all.length === 0 ? (
-                    <p>
+                    <p className="inventory-empty-feed">
                       No vehicles loaded. If you are the site owner, set{" "}
                       <code>DEALER_SOLUTIONS_INVENTORY_URL</code>,{" "}
                       <code>DEALER_SOLUTIONS_USER</code>, and{" "}
                       <code>DEALER_SOLUTIONS_PASSWORD</code> in{" "}
                       <code>.env</code>.
                     </p>
-                  ) : (
-                    <p>
-                      No vehicles match your filters. Try clearing some filters.
-                    </p>
-                  )}
-                  {all.length > 0 && (
-                    <Link className="inventory-empty-link" href="/search">
-                      View all vehicles
-                    </Link>
-                  )}
-                </div>
+                  ) : null}
+                  <InventoryEmptyState
+                    filters={effectiveFilters}
+                    chips={quickChips}
+                    pageUrl={currentUrlHttps}
+                  />
+                </>
               ) : (
                 <>
                   <InventorySrpVehicleGrid listings={listings} />
