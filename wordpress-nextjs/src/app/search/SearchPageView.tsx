@@ -17,6 +17,7 @@ import type { InventoryFilterState } from "@/types/inventory";
 import JsonLd from "@/components/JsonLd";
 import {
   breadcrumbJsonLd,
+  faqPageJsonLd,
   jsonLdGraph,
   organizationJsonLd,
   upgradeHttpToHttpsUrl,
@@ -34,6 +35,8 @@ import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
 import InventorySrpVehicleGrid from "@/components/vehicles/InventorySrpVehicleGrid";
 import InventoryQuickChips from "@/components/vehicles/InventoryQuickChips";
 import InventoryEmptyState from "@/components/vehicles/InventoryEmptyState";
+import SrpSeoContent from "@/components/vehicles/SrpSeoContent";
+import type { CmsSrpFaq } from "@/lib/cms-srp/cms-srp-page";
 import { getQuickSearchChips } from "@/lib/inventory/quick-search-chips";
 import { warmVehicleVdpCachesForVehicles } from "@/lib/openai/warmVehicleVdpCache";
 import { InventorySearchUrlProvider } from "@/components/vehicles/InventorySearchUrlContext";
@@ -76,6 +79,10 @@ export type SearchPageViewProps = {
   srpNotFoundLabel?: string | null;
   /** Raw URL search params for stable client hydration. */
   initialSearchParams?: Record<string, string | string[] | undefined> | null;
+  /** CMS SRP "SEO Content" (HTML), shown below the car listing. */
+  seoContentHtml?: string | null;
+  /** CMS SRP FAQs, shown below the SEO content and output as FAQPage JSON-LD. */
+  faqs?: CmsSrpFaq[] | null;
 };
 
 export default async function SearchPageView({
@@ -90,6 +97,8 @@ export default async function SearchPageView({
   wpHeroHtml,
   srpNotFoundLabel = null,
   initialSearchParams = null,
+  seoContentHtml = null,
+  faqs = null,
 }: SearchPageViewProps) {
   const all = await fetchDealerInventory();
 
@@ -242,6 +251,8 @@ export default async function SearchPageView({
         : {}),
     },
     breadcrumbJsonLd(currentUrlHttps, breadcrumbItems),
+    // FAQ answers are plain text in the schema (HTML is stripped).
+    faqs?.length ? faqPageJsonLd(currentUrlHttps, faqs) : null,
   );
 
   const wpHero = wpHeroHtml?.trim() ?? "";
@@ -368,6 +379,8 @@ export default async function SearchPageView({
               )}
             </div>
           </div>
+
+          <SrpSeoContent html={seoContentHtml} faqs={faqs} />
         </div>
       </div>
     </InventorySearchUrlProvider>

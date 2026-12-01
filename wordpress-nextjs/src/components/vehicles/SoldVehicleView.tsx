@@ -16,6 +16,8 @@ export type SoldVehicleViewProps = {
   specs: { label: string; value: string }[];
   enquiryItem: VehicleEnquiryItemPayload;
   similarItems: SimilarCarItem[];
+  /** Search page listing cars like this one ("See all similar cars"). */
+  similarHref?: string;
   telHref: string;
   dealerPhone: string;
 };
@@ -37,6 +39,7 @@ export default function SoldVehicleView({
   specs,
   enquiryItem,
   similarItems,
+  similarHref,
   telHref,
   dealerPhone,
 }: SoldVehicleViewProps) {
@@ -117,6 +120,13 @@ export default function SoldVehicleView({
         {similarItems.length > 0 ? (
           <div className="cs-card p-4 p-lg-5 mt-4">
             <VehicleSimilarCarousel items={similarItems} />
+            {similarHref ? (
+              <p className="text-center mt-4 mb-0">
+                <Link className="btn btn-outline-primary cs-pill px-4" href={similarHref}>
+                  See all similar cars
+                </Link>
+              </p>
+            ) : null}
           </div>
         ) : null}
       </div>

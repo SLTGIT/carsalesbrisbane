@@ -5,6 +5,7 @@ import {
   parseInventorySearchParams,
 } from "@/lib/inventory/query";
 import { dealerVehicleToListing } from "@/lib/inventory/transform";
+import { photosFirst } from "@/lib/inventory/photos";
 
 const MAX = 15;
 
@@ -28,7 +29,8 @@ export async function GET(req: NextRequest) {
     const vehicles = await fetchDealerInventory();
     const filters = parseInventorySearchParams({ q });
     const filtered = filterDealerVehicles(vehicles, filters);
-    const results: SearchHit[] = filtered.slice(0, MAX).map((v) => {
+    // Header suggestions: cars with a photo first (no-photo cars still match).
+    const results: SearchHit[] = photosFirst(filtered).slice(0, MAX).map((v) => {
       const listing = dealerVehicleToListing(v);
       return {
         slug: listing.slug,

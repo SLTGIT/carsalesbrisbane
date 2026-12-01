@@ -92,6 +92,59 @@
 }
 
 /*
+  Custom SRP page: "SEO Content" + FAQs below the car listing.
+*/
+.srp-seo {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--cs-line);
+  max-width: 860px;
+}
+
+.srp-seo__content + .srp-seo__faqs {
+  margin-top: 2rem;
+}
+
+.srp-seo__faqs-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.srp-seo__faq {
+  border-bottom: 1px solid var(--cs-line);
+}
+
+.srp-seo__faq-q {
+  cursor: pointer;
+  padding: 0.9rem 0;
+  font-weight: 600;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.srp-seo__faq-q::-webkit-details-marker {
+  display: none;
+}
+
+.srp-seo__faq-q::after {
+  content: "+";
+  font-weight: 700;
+  color: var(--cs-muted);
+}
+
+.srp-seo__faq[open] .srp-seo__faq-q::after {
+  content: "–";
+}
+
+.srp-seo__faq-a {
+  padding: 0 0 1rem;
+  color: var(--cs-muted);
+}
+
+/*
   0-result search: popular searches + "find me something similar" form
   instead of an empty box.
 */

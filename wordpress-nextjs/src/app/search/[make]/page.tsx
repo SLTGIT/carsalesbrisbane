@@ -17,6 +17,7 @@ import {
   cmsSrpMetadataForSlug,
   renderCmsSrpSearchPage,
 } from "@/lib/cms-srp/render-cms-srp-search";
+import { cmsSrpCanonicalPathForFilters } from "@/lib/cms-srp/cms-srp-page";
 import { resolveSrpSearchMeta } from "@/lib/wordpress/srp-search-meta";
 import SearchPageView from "../SearchPageView";
 
@@ -75,11 +76,13 @@ export async function generateMetadata({
   if (!resolved) {
     return fallbackSrpMetadata(labelFromSearchPathSlug(slug));
   }
-  const pathname = `/search/${slug}`;
   const filters = mergeInventoryFiltersWithPathAugment(
     parseInventorySearchParams({}),
     resolved.pathAugment,
   );
+  // Same single filter as a custom SRP page → canonical points there.
+  const pathname =
+    (await cmsSrpCanonicalPathForFilters(filters, slug)) ?? `/search/${slug}`;
   if (
     vehicles.length > 0 &&
     filterDealerVehicles(vehicles, filters).length === 0
@@ -145,11 +148,21 @@ export default async function SearchByMakePage({
     );
   }
 
+  // Keep JSON-LD in line with the canonical (custom SRP page when one matches).
+  const cmsCanonical = await cmsSrpCanonicalPathForFilters(
+    mergeInventoryFiltersWithPathAugment(
+      parseInventorySearchParams({}),
+      resolved.pathAugment,
+    ),
+    slug,
+  );
+
   return (
     <SearchPageView
       filters={filters}
       pathAugment={resolved.pathAugment}
       pathHeroLabel={resolved.heroLabel}
+      canonicalPathname={cmsCanonical}
       initialSearchParams={raw}
     />
   );

@@ -17,6 +17,10 @@ import {
   parseInventorySearchParams,
 } from "@/lib/inventory/query";
 import { getSimilarVehicles } from "@/lib/inventory/similar";
+import {
+  findSimilarForSoldCar,
+  soldCarReferenceFromVehicle,
+} from "@/lib/inventory/sold-similar";
 import type { DealerVehicle } from "@/types/inventory";
 import type { VehicleImage } from "@/types/vehicle";
 import type { SimilarCarItem } from "@/components/vehicles/VehicleSimilarCarousel";
@@ -291,6 +295,12 @@ export default async function VehicleDetailPage({
 async function renderSoldVehicle(v: DealerVehicle) {
   const listing = dealerVehicleToListing(v);
   const allVehicles = await fetchDealerInventory();
+  // Same model → make → body → ±$5k price, photos only (as on the 404 page).
+  const similar = findSimilarForSoldCar(
+    soldCarReferenceFromVehicle(v),
+    allVehicles,
+    v.ItemID,
+  );
   const dealerPhone = process.env.NEXT_PUBLIC_DEALER_PHONE || "07 3390 3057";
   const shareUrl = absoluteShareUrl(`/cars/${buildVehicleSlug(v)}`);
   const featured = v.Photos?.[0]?.PhotoUrl ?? listing.featured_image ?? "";
@@ -334,7 +344,8 @@ async function renderSoldVehicle(v: DealerVehicle) {
         condition: listing.condition || v.Condition || "used",
         price: "",
       }}
-      similarItems={getSimilarVehicles(allVehicles, v, 6).map(toSimilarItem)}
+      similarItems={similar.vehicles.map(toSimilarItem)}
+      similarHref={similar.matched ? similar.seeAllHref : undefined}
       telHref={`tel:${dealerPhone.replace(/\s/g, "")}`}
       dealerPhone={dealerPhone}
     />

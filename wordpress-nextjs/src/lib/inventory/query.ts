@@ -19,6 +19,7 @@ import {
   serializeOmitKeysForPathFacet,
 } from "@/lib/inventory/search-path-slugs";
 import { resolveMakeModelFromPathSlugs } from "@/lib/inventory/search-make-model-paths";
+import { photosFirst } from "@/lib/inventory/photos";
 
 function toStr(v: string | string[] | undefined): string {
   if (v === undefined) return "";
@@ -265,7 +266,9 @@ export function sortDealerVehicles(
     default:
       break;
   }
-  return copy;
+  // Under every sort, cars still waiting for photos go after the ones with
+  // photos (still listed), so a list never opens on empty grey boxes.
+  return photosFirst(copy);
 }
 
 export function countByField(

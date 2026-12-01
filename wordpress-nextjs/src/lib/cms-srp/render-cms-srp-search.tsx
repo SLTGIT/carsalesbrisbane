@@ -44,6 +44,8 @@ export async function renderCmsSrpSearchPage(
       listingSeo={listingJsonLd}
       canonicalPathname={pathname}
       initialSearchParams={rawSearchParams ?? {}}
+      seoContentHtml={srp.seo_content ?? null}
+      faqs={srp.faqs ?? null}
     />
   );
 }

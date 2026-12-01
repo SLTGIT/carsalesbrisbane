@@ -94,7 +94,7 @@ export default async function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/search/utility" className={styles.footerLink}>
+                <Link href="/search/used-utes-for-sale-brisbane" className={styles.footerLink}>
                   Used Utility Cars for Sale
                 </Link>
               </li>

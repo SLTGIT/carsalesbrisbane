@@ -59,13 +59,16 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // Empty turbopack config to silence the warning
-  // Turbopack is enabled by default in Next.js 16
   sassOptions: {
     silenceDeprecations: ['legacy-js-api'],
   },
   allowedDevOrigins: ['127.0.0.1'],
-  turbopack: {},
+  // Pin the workspace root to this folder. Otherwise a stray package-lock.json
+  // higher up (e.g. in the user's home folder) makes Turbopack pick that as the
+  // root, and node_modules CSS imports like bootstrap-icons fail to resolve.
+  turbopack: {
+    root: __dirname,
+  },
 };
 
 export default nextConfig;
