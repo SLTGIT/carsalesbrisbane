@@ -32,6 +32,17 @@ const nextConfig: NextConfig = {
         destination: "/privacy-policy",
         permanent: true,
       },
+      // Old blog slugs that still get Google clicks.
+      {
+        source: "/blog/best-used-7-seater-cars-brisbane-car-sales-brisbane",
+        destination: "/blog/best-used-7-seater-cars-brisbane",
+        statusCode: 301,
+      },
+      {
+        source: "/blog/how-many-kilometres-is-good-for-a-used-car-car-sales-brisbane",
+        destination: "/blog/how-many-kms-is-good-for-a-used-car",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {

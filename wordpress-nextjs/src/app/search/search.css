@@ -92,6 +92,73 @@
 }
 
 /*
+  Search results split around the sourcing card (after the 6th car).
+*/
+.inventory-results-split {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+/* "Can't find the right car?" sourcing card inside the results. */
+.srp-sourcing {
+  padding: 1.5rem;
+  border: 2px solid var(--cs-line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.srp-sourcing__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+}
+
+.srp-sourcing__intro {
+  margin-bottom: 1rem;
+}
+
+.srp-sourcing__submit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Slim finance strip above the results. */
+.srp-finance-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--cs-line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cs-ink);
+  font-size: 0.95rem;
+  text-decoration: none;
+}
+
+.srp-finance-banner:hover,
+.srp-finance-banner:focus-visible {
+  border-color: currentColor;
+}
+
+.srp-finance-banner__text {
+  flex: 1;
+}
+
+.srp-finance-banner__sub {
+  color: var(--cs-muted);
+}
+
+.srp-finance-banner__cta {
+  font-weight: 700;
+}
+
+/*
   Custom SRP page: "SEO Content" + FAQs below the car listing.
 */
 .srp-seo {

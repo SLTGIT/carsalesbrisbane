@@ -19,6 +19,9 @@ const LABELS: Record<string, string> = {
   preferredDate: "Preferred date",
   preferredTime: "Preferred time",
   item: "Vehicle / listing",
+  source: "Source",
+  car_wanted: "Car wanted",
+  page_url: "Page URL",
 };
 
 const ITEM_LABELS: Record<string, string> = {

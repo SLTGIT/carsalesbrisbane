@@ -50,10 +50,16 @@ export async function POST(req: NextRequest) {
 
   const { recaptchaToken: _unusedRecaptchaToken, ...leadBody } = body;
 
-  if (
-    !isNonEmptyString(leadBody.firstName) ||
-    !isNonEmptyString(leadBody.lastName)
-  ) {
+  // The SRP sourcing card asks for one "Name" field, so a single word is fine
+  // there; every other form still needs both names.
+  const singleNameForm = leadBody.form_type === "SRP sourcing";
+  if (!isNonEmptyString(leadBody.firstName)) {
+    return NextResponse.json(
+      { success: false, message: singleNameForm ? "Name is required." : "First name and last name are required." },
+      { status: 400 },
+    );
+  }
+  if (!singleNameForm && !isNonEmptyString(leadBody.lastName)) {
     return NextResponse.json(
       { success: false, message: "First name and last name are required." },
       { status: 400 },

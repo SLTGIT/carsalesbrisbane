@@ -7,7 +7,7 @@ export default function SrpFinanceBanner() {
       <i className="bi bi-calculator" aria-hidden />
       <span className="srp-finance-banner__text">
         <strong>Check your finance options</strong>
-        <span className="srp-finance-banner__sub"> — quick pre-approval, no impact to browse</span>
+        <span className="srp-finance-banner__sub"> at our Finance Centre</span>
       </span>
       <span className="srp-finance-banner__cta" aria-hidden>
         →

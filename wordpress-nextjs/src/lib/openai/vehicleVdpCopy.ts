@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { parseDealerCommentsBlocks } from "@/lib/inventory/dealer-comments";
 import { recoverPowertrain } from "@/lib/inventory/powertrain";
 import { splitVehicleDescription } from "@/lib/inventory/transform";
+import { toAustralianSpelling } from "@/lib/text/au-spelling";
 import type {
   VehicleVdpAiBreakdownCard,
   VehicleVdpAiContent,
@@ -1153,7 +1154,7 @@ const JSON_INSTRUCTION = `Return a single JSON object only (no markdown). Requir
 - faqs: 4–6 { question, answer } about THIS listing for Australian buyers (maximum 6 items). At least half the questions must reference details from comments, description, or snapshot fields (equipment, condition, odometer, fuel, transmission, body, price cues). Include 1–2 practical buying questions (finance, inspection, availability). You MAY answer spec questions (towing, CarPlay, engine) when grounded in listing text or clearly marked "confirm with dealer" for inferred figures. Do NOT invent accident history, one-owner status, or service records not in the listing. No warranty FAQs. Answers 2–5 sentences.
 - goodNextStep (string)
 
-Rules: Australian English. Never change price, VIN, stock number, or odometer from the listing. Icons: lowercase letters, digits, hyphen only; no bi- prefix.
+Rules: Australian English with Australian spelling (travelled, colour, tyre, centre, kilometres). Never change price, VIN, stock number, or odometer from the listing. Icons: lowercase letters, digits, hyphen only; no bi- prefix.
 
 Critical for carDetailsRows and engineTowingRows: every "value" must be readable data (e.g. "380 Nm", "3,200 kg braked", "2970 mm") or a short factual sentence — never the single word "Inferred" or an empty placeholder. The field sourceTag is where you mark listing vs inferred; do not put the word "Inferred" inside value. If unknown, use "—" or "Not in listing — confirm with dealer."`;
 
@@ -1283,5 +1284,12 @@ function finalizeVehicleVdpAiContent(
     ...withBackfill,
     heroBadge: buildListingHeroBadge(withBackfill.heroBadge, snapshot),
     ...dealerComments,
+    // Australian spelling ("travelled", not "traveled"); also fixes cached copy.
+    // The page FAQ and the FAQPage schema both read from here, so they agree.
+    faqs: withBackfill.faqs.map((f) => ({
+      ...f,
+      question: toAustralianSpelling(f.question),
+      answer: toAustralianSpelling(f.answer),
+    })),
   };
 }

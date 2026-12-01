@@ -36,6 +36,7 @@ import InventorySrpVehicleGrid from "@/components/vehicles/InventorySrpVehicleGr
 import InventoryQuickChips from "@/components/vehicles/InventoryQuickChips";
 import InventoryEmptyState from "@/components/vehicles/InventoryEmptyState";
 import SrpSeoContent from "@/components/vehicles/SrpSeoContent";
+import SrpFinanceBanner from "@/components/vehicles/SrpFinanceBanner";
 import type { CmsSrpFaq } from "@/lib/cms-srp/cms-srp-page";
 import { getQuickSearchChips } from "@/lib/inventory/quick-search-chips";
 import { warmVehicleVdpCachesForVehicles } from "@/lib/openai/warmVehicleVdpCache";
@@ -350,6 +351,8 @@ export default async function SearchPageView({
 
               <InventorySearchBar />
 
+              <SrpFinanceBanner />
+
               {sorted.length === 0 ? (
                 <>
                   {all.length === 0 ? (
@@ -364,7 +367,6 @@ export default async function SearchPageView({
                   <InventoryEmptyState
                     filters={effectiveFilters}
                     chips={quickChips}
-                    pageUrl={currentUrlHttps}
                   />
                 </>
               ) : (
