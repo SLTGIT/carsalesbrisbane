@@ -35,7 +35,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const page = await getPageBySlug(params.slug);
   if (!page) {
     return {
-      title: "Page Not Found",
+      title: "Page not found | Car Sales Brisbane",
+      robots: { index: false, follow: true },
     };
   }
 

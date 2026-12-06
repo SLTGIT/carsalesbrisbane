@@ -1,5 +1,10 @@
 import { fetchDealerInventory } from "@/lib/dealer-solutions/fetch-inventory";
-import { allResearchMakeSlugs } from "@/lib/research/research-make-slugs";
+import {
+  allResearchMakeSlugs,
+  resolveMakeFilterFromPathSlug,
+} from "@/lib/research/research-make-slugs";
+import { parseInventorySearchParams } from "@/lib/inventory/query";
+import { cmsSrpCanonicalPathForFilters } from "@/lib/cms-srp/cms-srp-page";
 import {
   buildUrlset,
   getSitemapPathSegment,
@@ -22,15 +27,27 @@ export async function GET(
   }
 
   const origin = await resolveSitemapOrigin();
-  let slugs: string[] = [];
+  let paths: string[] = [];
 
   try {
     const vehicles = await fetchDealerInventory();
-    slugs = allResearchMakeSlugs(vehicles);
+    // A make with its own custom SRP page (e.g. Toyota) is listed under that
+    // page's URL — the automatic `/search/{make}` canonicalises to it.
+    paths = await Promise.all(
+      allResearchMakeSlugs(vehicles).map(async (slug) => {
+        const filters = {
+          ...parseInventorySearchParams({}),
+          make: resolveMakeFilterFromPathSlug(slug, vehicles).trim().toLowerCase(),
+        };
+        return (
+          (await cmsSrpCanonicalPathForFilters(filters, slug)) ?? `/search/${slug}`
+        );
+      }),
+    );
   } catch {
-    slugs = [];
+    paths = [];
   }
 
-  const urls = slugs.map((slug) => ({ loc: `${origin}/search/${slug}` }));
+  const urls = [...new Set(paths)].map((p) => ({ loc: `${origin}${p}` }));
   return xmlResponse(buildUrlset(urls));
 }

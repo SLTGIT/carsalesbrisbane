@@ -1,22 +1,22 @@
 import type { DealerVehicle } from "@/types/inventory";
+import { isBike } from "@/lib/dealer-solutions/fetch-inventory";
 import { priceNum } from "./query";
+import { vehicleHasPhoto } from "./photos";
 
 const DEFAULT_LIMIT = 4;
 
 /**
- * Pick vehicles for the home “featured arrivals” row: priced stock, photo preferred,
- * then newest year, then higher price.
+ * Pick vehicles for the home “featured arrivals” row: priced stock with a
+ * photo, newest year first, then higher price.
  */
 export function pickFeaturedArrivalVehicles(
   vehicles: DealerVehicle[],
   limit = DEFAULT_LIMIT
 ): DealerVehicle[] {
   return [...vehicles]
-    .filter((v) => priceNum(v) > 0)
+    // A featured card without a photo is an empty grey box: leave those out.
+    .filter((v) => priceNum(v) > 0 && !isBike(v) && vehicleHasPhoto(v))
     .sort((a, b) => {
-      const ap = a.Photos?.[0]?.PhotoUrl?.trim() ? 1 : 0;
-      const bp = b.Photos?.[0]?.PhotoUrl?.trim() ? 1 : 0;
-      if (bp !== ap) return bp - ap;
       if (b.ManufactureYear !== a.ManufactureYear)
         return b.ManufactureYear - a.ManufactureYear;
       return priceNum(b) - priceNum(a);

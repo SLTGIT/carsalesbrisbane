@@ -1,13 +1,16 @@
 import type { DealerVehicle } from "@/types/inventory";
+import { vehicleHasPhoto } from "./photos";
 
 /**
  * Prefer same make, then same body type, excluding current vehicle.
+ * Cars still waiting for photos are left out (an empty card sells nothing).
  */
 export function getSimilarVehicles(
-  all: DealerVehicle[],
+  allVehicles: DealerVehicle[],
   current: DealerVehicle,
   limit = 6
 ): DealerVehicle[] {
+  const all = allVehicles.filter(vehicleHasPhoto);
   const id = current.ItemID;
   const make = current.Make.trim().toLowerCase();
   const body = current.BodyType.trim().toLowerCase();

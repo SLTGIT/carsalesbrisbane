@@ -60,7 +60,7 @@ export async function generateMetadata({
   const post = await getPostBySlug(slug);
 
   if (!post) {
-    return { title: "Post Not Found" };
+    return { title: "Page not found | Car Sales Brisbane", robots: { index: false, follow: true } };
   }
 
   return mergeSiteUrlMetadata(getMetadata(post), `/blog/${slug}`);
@@ -85,7 +85,8 @@ export default async function BlogPost({ params }: BlogPostProps) {
   const seoTitle = acfSeo?.title || headline;
   const seoDescription = acfSeo?.description || excerpt || headline;
   const imageUrl = featuredImage?.source_url as string | undefined;
-  const authorName = author?.name as string | undefined;
+  // const authorName = author?.name as string | undefined;
+  const authorName = "Car Sales Brisbane";
   const heroHtml =
     typeof post.acf?.hero_section === "string"
       ? post.acf.hero_section.trim()

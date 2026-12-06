@@ -17,6 +17,7 @@ import type { InventoryFilterState } from "@/types/inventory";
 import JsonLd from "@/components/JsonLd";
 import {
   breadcrumbJsonLd,
+  faqPageJsonLd,
   jsonLdGraph,
   organizationJsonLd,
   upgradeHttpToHttpsUrl,
@@ -32,6 +33,12 @@ import InventorySearchBar from "@/components/vehicles/InventorySearchBar";
 import InventoryPagination from "@/components/vehicles/InventoryPagination";
 import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
 import InventorySrpVehicleGrid from "@/components/vehicles/InventorySrpVehicleGrid";
+import InventoryQuickChips from "@/components/vehicles/InventoryQuickChips";
+import InventoryEmptyState from "@/components/vehicles/InventoryEmptyState";
+import SrpSeoContent from "@/components/vehicles/SrpSeoContent";
+import SrpFinanceBanner from "@/components/vehicles/SrpFinanceBanner";
+import type { CmsSrpFaq } from "@/lib/cms-srp/cms-srp-page";
+import { getQuickSearchChips } from "@/lib/inventory/quick-search-chips";
 import { warmVehicleVdpCachesForVehicles } from "@/lib/openai/warmVehicleVdpCache";
 import { InventorySearchUrlProvider } from "@/components/vehicles/InventorySearchUrlContext";
 import type { MakeModelPathResolution } from "@/lib/inventory/search-make-model-paths";
@@ -73,6 +80,10 @@ export type SearchPageViewProps = {
   srpNotFoundLabel?: string | null;
   /** Raw URL search params for stable client hydration. */
   initialSearchParams?: Record<string, string | string[] | undefined> | null;
+  /** CMS SRP "SEO Content" (HTML), shown below the car listing. */
+  seoContentHtml?: string | null;
+  /** CMS SRP FAQs, shown below the SEO content and output as FAQPage JSON-LD. */
+  faqs?: CmsSrpFaq[] | null;
 };
 
 export default async function SearchPageView({
@@ -87,6 +98,8 @@ export default async function SearchPageView({
   wpHeroHtml,
   srpNotFoundLabel = null,
   initialSearchParams = null,
+  seoContentHtml = null,
+  faqs = null,
 }: SearchPageViewProps) {
   const all = await fetchDealerInventory();
 
@@ -111,6 +124,7 @@ export default async function SearchPageView({
   const facets = buildInventoryFacets(all, effectiveFilters);
   const sorted = sortDealerVehicles(filtered, effectiveFilters.sort);
   const totalPages = Math.max(1, Math.ceil(sorted.length / PER_PAGE));
+  const quickChips = getQuickSearchChips(all);
 
   if (effectiveFilters.page > totalPages) {
     redirect(
@@ -126,7 +140,8 @@ export default async function SearchPageView({
     effectiveFilters.page * PER_PAGE,
   );
   const listings = pageSlice.map(dealerVehicleToListing);
-
+  console.log(listings);
+  
   if (pageSlice.length > 0) {
     after(() => {
       void warmVehicleVdpCachesForVehicles(pageSlice, {
@@ -166,48 +181,48 @@ export default async function SearchPageView({
   const itemListElement =
     pageSlice.length > 0
       ? pageSlice.map((vehicle, index) => ({
-          "@type": "ListItem",
-          position: (effectiveFilters.page - 1) * PER_PAGE + index + 1,
-          item: vehicleJsonLdFromInventory(
-            origin,
-            vehicle,
-            listings[index],
-          ),
-        }))
+        "@type": "ListItem",
+        position: (effectiveFilters.page - 1) * PER_PAGE + index + 1,
+        item: vehicleJsonLdFromInventory(
+          origin,
+          vehicle,
+          listings[index],
+        ),
+      }))
       : [];
 
   const breadcrumbItems = pathBreadcrumb
     ? [
+      { name: "Home", item: `${origin}/` },
+      { name: "Search", item: `${origin}/search` },
+      {
+        name: pathBreadcrumb.parent.name,
+        item: `${origin}${pathBreadcrumb.parent.href}`,
+      },
+      { name: pathBreadcrumb.current, item: currentUrlHttps },
+    ]
+    : breadcrumbCurrentCustom
+      ? [
         { name: "Home", item: `${origin}/` },
         { name: "Search", item: `${origin}/search` },
         {
-          name: pathBreadcrumb.parent.name,
-          item: `${origin}${pathBreadcrumb.parent.href}`,
+          name:
+            breadcrumbCurrentCustom.length > 90
+              ? `${breadcrumbCurrentCustom.slice(0, 87)}…`
+              : breadcrumbCurrentCustom,
+          item: currentUrlHttps,
         },
-        { name: pathBreadcrumb.current, item: currentUrlHttps },
       ]
-    : breadcrumbCurrentCustom
-      ? [
-          { name: "Home", item: `${origin}/` },
-          { name: "Search", item: `${origin}/search` },
-          {
-            name:
-              breadcrumbCurrentCustom.length > 90
-                ? `${breadcrumbCurrentCustom.slice(0, 87)}…`
-                : breadcrumbCurrentCustom,
-            item: currentUrlHttps,
-          },
-        ]
       : hero
         ? [
-            { name: "Home", item: `${origin}/` },
-            { name: "Search", item: `${origin}/search` },
-            { name: hero, item: currentUrlHttps },
-          ]
+          { name: "Home", item: `${origin}/` },
+          { name: "Search", item: `${origin}/search` },
+          { name: hero, item: currentUrlHttps },
+        ]
         : [
-            { name: "Home", item: `${origin}/` },
-            { name: "Search", item: currentUrlHttps },
-          ];
+          { name: "Home", item: `${origin}/` },
+          { name: "Search", item: currentUrlHttps },
+        ];
 
   const jsonLd = jsonLdGraph(
     organizationJsonLd(origin),
@@ -228,15 +243,17 @@ export default async function SearchPageView({
       publisher: { "@id": `${origin}/#organization` },
       ...(itemListElement.length > 0
         ? {
-            mainEntity: {
-              "@type": "ItemList",
-              numberOfItems: sorted.length,
-              itemListElement,
-            },
-          }
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: sorted.length,
+            itemListElement,
+          },
+        }
         : {}),
     },
     breadcrumbJsonLd(currentUrlHttps, breadcrumbItems),
+    // FAQ answers are plain text in the schema (HTML is stripped).
+    faqs?.length ? faqPageJsonLd(currentUrlHttps, faqs) : null,
   );
 
   const wpHero = wpHeroHtml?.trim() ?? "";
@@ -257,21 +274,21 @@ export default async function SearchPageView({
       {showWpHero ? (
         <WpRenderedHtml html={wpHero} />
       ) : (
-      <section className="cs-page-hero search-page-hero py-3 py-md-2">
-        <div className="container py-lg-2">
-          <div className="row g-3 g-lg-4 align-items-center">
-            <div className="col-lg-10 py-5">
-              <h1 className="search-page-hero-title fw-bold mb-2 cs-title-tight">
-                {heroTitle}
-              </h1>
-              <p className="search-page-hero-lead mb-0">
-                {heroDescription}
-              </p>
+        <section className="cs-page-hero search-page-hero py-3 py-md-2">
+          <div className="container py-lg-2">
+            <div className="row g-3 g-lg-4 align-items-center">
+              <div className="col-lg-10 py-5">
+                <h1 className="search-page-hero-title fw-bold mb-2 cs-title-tight">
+                  {heroTitle}
+                </h1>
+                <p className="search-page-hero-lead mb-0">
+                  {heroDescription}
+                </p>
+              </div>
+              {/* <div className="col-lg-5" /> */}
             </div>
-            {/* <div className="col-lg-5" /> */}
           </div>
-        </div>
-      </section>
+        </section>
       )}
       <div className="vehicles-page inventory-srp">
         <div className="vehicles-container inventory-srp-inner">
@@ -319,6 +336,9 @@ export default async function SearchPageView({
             )}
           </nav>
 
+          {/* On an empty search the chips move into the empty state instead. */}
+          {sorted.length > 0 ? <InventoryQuickChips chips={quickChips} /> : null}
+
           <div className="inventory-srp-layout">
             <InventoryFiltersSidebar facets={facets} bounds={bounds} />
 
@@ -331,27 +351,24 @@ export default async function SearchPageView({
 
               <InventorySearchBar />
 
+              <SrpFinanceBanner />
+
               {sorted.length === 0 ? (
-                <div className="inventory-empty">
+                <>
                   {all.length === 0 ? (
-                    <p>
+                    <p className="inventory-empty-feed">
                       No vehicles loaded. If you are the site owner, set{" "}
                       <code>DEALER_SOLUTIONS_INVENTORY_URL</code>,{" "}
                       <code>DEALER_SOLUTIONS_USER</code>, and{" "}
                       <code>DEALER_SOLUTIONS_PASSWORD</code> in{" "}
                       <code>.env</code>.
                     </p>
-                  ) : (
-                    <p>
-                      No vehicles match your filters. Try clearing some filters.
-                    </p>
-                  )}
-                  {all.length > 0 && (
-                    <Link className="inventory-empty-link" href="/search">
-                      View all vehicles
-                    </Link>
-                  )}
-                </div>
+                  ) : null}
+                  <InventoryEmptyState
+                    filters={effectiveFilters}
+                    chips={quickChips}
+                  />
+                </>
               ) : (
                 <>
                   <InventorySrpVehicleGrid listings={listings} />
@@ -364,6 +381,8 @@ export default async function SearchPageView({
               )}
             </div>
           </div>
+
+          <SrpSeoContent html={seoContentHtml} faqs={faqs} />
         </div>
       </div>
     </InventorySearchUrlProvider>

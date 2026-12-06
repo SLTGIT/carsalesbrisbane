@@ -12,6 +12,23 @@ export const SEARCH_PATH_SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const PRICE_BUCKET_STEP = 5000;
 
+/**
+ * Words buyers (and our own links) use that are not values in the stock feed.
+ * `/search/{alias}` permanently redirects to the slug the feed does use, so
+ * e.g. `/search/4x4` lands on the 4WD page instead of falling back to all cars.
+ * A CMS SRP page with the same slug still wins (it is checked first).
+ */
+const SEARCH_PATH_SLUG_ALIASES: Record<string, string> = {
+  "4x4": "4wd",
+  "4x4s": "4wd",
+  suv: "wagon",
+  suvs: "wagon",
+};
+
+export function searchPathSlugAlias(slug: string): string | null {
+  return SEARCH_PATH_SLUG_ALIASES[slug.trim().toLowerCase()] ?? null;
+}
+
 export type InventoryPathFacetSitemapKey =
   | "bodyType"
   | "fuelType"

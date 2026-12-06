@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { fetchDealerInventory } from "@/lib/dealer-solutions/fetch-inventory";
+import { fetchDealerInventory, isBike } from "@/lib/dealer-solutions/fetch-inventory";
 import type { DealerVehicle } from "@/types/inventory";
 import { dominantUsedCondition } from "@/lib/inventory/popular-body-types";
 import {
@@ -18,6 +18,8 @@ type CardDef = {
   /** Fallback when no matching vehicle or no photo in feed */
   image: string;
   alt: string;
+  /** Fixed landing page; when unset the link is built from `filters`. */
+  href?: string;
   filters: Partial<
     Pick<
       InventoryFilterState,
@@ -51,6 +53,8 @@ const CARDS: CardDef[] = [
     image:
       "/assets/images/PopularUsedCars_3.jpg",
     alt: "Used SUVs for Brisbane Families category image from Statewide Auto Group",
+    // Custom SRP page (Wagon filter) — the feed has no "SUV" body type.
+    href: "/search/suv",
     filters: { bodyType: ["SUV"] },
   },
 ];
@@ -112,7 +116,7 @@ export default async function PopularUsedCars() {
   let condition = "Used";
   let vehicles: DealerVehicle[] = [];
   try {
-    vehicles = await fetchDealerInventory();
+    vehicles = (await fetchDealerInventory()).filter((v) => !isBike(v));
     condition = dominantUsedCondition(vehicles);
   } catch {
     // keep "Used", empty vehicles → all cards use fallback images
@@ -130,7 +134,7 @@ export default async function PopularUsedCars() {
         </div>
         <div className="row g-4 mt-1">
           {CARDS.map((card) => {
-            const href = categoryHref(card.filters, vehicles);
+            const href = card.href ?? categoryHref(card.filters, vehicles);
             const matched = filterDealerVehicles(
               vehicles,
               filterStateForCard(condition, card.filters)

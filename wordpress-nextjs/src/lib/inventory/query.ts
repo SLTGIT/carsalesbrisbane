@@ -10,11 +10,16 @@ import {
   vehicleDisplayTransmission,
 } from "@/lib/inventory/vehicle-specs";
 import {
+  dealerVehicleArrivalMs,
+  dealerVehicleLastUpdatedMs,
+} from "@/lib/inventory/new-arrival";
+import {
   mergePathAugmentIntoFilters,
   pathSlugForInventoryListing,
   serializeOmitKeysForPathFacet,
 } from "@/lib/inventory/search-path-slugs";
 import { resolveMakeModelFromPathSlugs } from "@/lib/inventory/search-make-model-paths";
+import { photosFirst } from "@/lib/inventory/photos";
 
 function toStr(v: string | string[] | undefined): string {
   if (v === undefined) return "";
@@ -34,7 +39,26 @@ function parseIntOrNull(s: string | undefined): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * Buyers (and our own links) say "SUV", but the stock feed files SUVs under
+ * "Wagon" and never uses "SUV". Map such aliases to the feed's value so any
+ * `bodyType=SUV` link shows the Wagon stock instead of 0 cars.
+ */
+const BODY_TYPE_ALIASES: Record<string, string> = {
+  suv: "Wagon",
+};
+
+export function canonicalBodyType(bodyType: string): string {
+  const t = bodyType.trim();
+  return BODY_TYPE_ALIASES[t.toLowerCase()] ?? t;
+}
+
+function canonicalBodyTypes(bodyTypes: string[]): string[] {
+  return [...new Set(bodyTypes.map(canonicalBodyType).filter(Boolean))];
+}
+
 const SORTS: InventorySort[] = [
+  "new-arrival",
   "best",
   "price-asc",
   "price-desc",
@@ -61,7 +85,7 @@ export function parseInventorySearchParams(
     condition: toStr(raw.condition),
     make: makeRaw ? makeRaw.toLowerCase() : "",
     model: modelRaw ? modelRaw.toLowerCase() : "",
-    bodyType: toStrArray(raw.bodyType),
+    bodyType: canonicalBodyTypes(toStrArray(raw.bodyType)),
     fuelType: toStrArray(raw.fuelType),
     bodyColour: toStrArray(raw.bodyColour),
     driveType: toStrArray(raw.driveType),
@@ -71,6 +95,7 @@ export function parseInventorySearchParams(
     maxPrice: parseIntOrNull(toStr(raw.maxPrice)),
     minYear: parseIntOrNull(toStr(raw.minYear)),
     maxYear: parseIntOrNull(toStr(raw.maxYear)),
+    minSeats: parseIntOrNull(toStr(raw.minSeats)),
     sort,
     view,
     page: Math.max(1, parseIntOrNull(toStr(raw.page)) ?? 1),
@@ -91,11 +116,20 @@ export function hasActiveInventoryFilters(f: InventoryFilterState): boolean {
   if (f.type.length) return true;
   if (f.minPrice !== null || f.maxPrice !== null) return true;
   if (f.minYear !== null || f.maxYear !== null) return true;
+  if (f.minSeats !== null) return true;
   return false;
 }
 
 function norm(s: string | undefined | null): string {
   return (s ?? "").trim();
+}
+
+/** Seat count from the feed, or null when the export does not carry one. */
+export function vehicleSeatCount(v: DealerVehicle): number | null {
+  const raw = v.SeatCount ?? v.Seats;
+  if (raw == null) return null;
+  const n = parseInt(String(raw).replace(/[^\d]/g, ""), 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
 }
 
 export function priceNum(v: DealerVehicle): number {
@@ -111,6 +145,8 @@ export function filterDealerVehicles(
   f: InventoryFilterState
 ): DealerVehicle[] {
   const q = f.q.trim().toLowerCase();
+  // Also covers filter states built in code (not parsed from a URL).
+  const bodyTypes = canonicalBodyTypes(f.bodyType);
 
   return vehicles.filter((v) => {
     if (f.condition && norm(v.Condition) !== f.condition) return false;
@@ -121,9 +157,9 @@ export function filterDealerVehicles(
       return false;
     if (f.model.trim() && norm(v.Model).toLowerCase() !== f.model.trim().toLowerCase())
       return false;
-    if (f.bodyType.length > 0) {
+    if (bodyTypes.length > 0) {
       const b = norm(v.BodyType);
-      if (!b || !f.bodyType.includes(b)) return false;
+      if (!b || !bodyTypes.includes(b)) return false;
     }
     if (f.fuelType.length > 0) {
       // Match the corrected powertrain, so the "Hybrid" facet actually returns
@@ -156,6 +192,14 @@ export function filterDealerVehicles(
     if (f.minYear !== null && y < f.minYear) return false;
     if (f.maxYear !== null && y > f.maxYear) return false;
 
+    // Vehicles with no seat count are excluded, not assumed to qualify — a
+    // "7 seats" search that shows a 5-seat car is worse than one that misses
+    // an unlabelled 7-seater.
+    if (f.minSeats !== null) {
+      const seats = vehicleSeatCount(v);
+      if (seats === null || seats < f.minSeats) return false;
+    }
+
     if (q) {
       const hay = [
         v.Description,
@@ -183,6 +227,23 @@ export function sortDealerVehicles(
 ): DealerVehicle[] {
   const copy = [...vehicles];
   switch (sort) {
+    case "new-arrival": {
+      // Most recently arrived in stock first (ReceiptDate), then latest edit,
+      // then newest year. Undated stock falls to the end.
+      const arrived = new Map(
+        copy.map((v) => [v, dealerVehicleArrivalMs(v) ?? -Infinity]),
+      );
+      const updated = new Map(
+        copy.map((v) => [v, dealerVehicleLastUpdatedMs(v) ?? -Infinity]),
+      );
+      copy.sort(
+        (a, b) =>
+          arrived.get(b)! - arrived.get(a)! ||
+          updated.get(b)! - updated.get(a)! ||
+          b.ManufactureYear - a.ManufactureYear,
+      );
+      break;
+    }
     case "price-asc":
       copy.sort((a, b) => priceNum(a) - priceNum(b));
       break;
@@ -205,7 +266,9 @@ export function sortDealerVehicles(
     default:
       break;
   }
-  return copy;
+  // Under every sort, cars still waiting for photos go after the ones with
+  // photos (still listed), so a list never opens on empty grey boxes.
+  return photosFirst(copy);
 }
 
 export function countByField(
@@ -383,6 +446,8 @@ export function serializeInventoryFilters(
     p.set("minYear", String(f.minYear));
   if (!omit.has("maxYear") && f.maxYear !== null)
     p.set("maxYear", String(f.maxYear));
+  if (!omit.has("minSeats") && f.minSeats !== null)
+    p.set("minSeats", String(f.minSeats));
   if (f.sort !== DEFAULT_INVENTORY_SORT) p.set("sort", f.sort);
   if (f.page > 1) p.set("page", String(f.page));
   return p.toString();

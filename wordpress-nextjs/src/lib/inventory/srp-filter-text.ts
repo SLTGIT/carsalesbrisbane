@@ -28,6 +28,47 @@ function joinFilterParts(...segments: string[]): string {
     .join(" ");
 }
 
+function formatAud(n: number): string {
+  return `$${n.toLocaleString("en-AU")}`;
+}
+
+function rangeText(
+  min: number | null,
+  max: number | null,
+  fmt: (n: number) => string,
+): string {
+  if (min !== null && max !== null) return `${fmt(min)} – ${fmt(max)}`;
+  if (min !== null) return `from ${fmt(min)}`;
+  if (max !== null) return `up to ${fmt(max)}`;
+  return "";
+}
+
+/**
+ * Every active filter as "Label: value" lines, for the "find me something
+ * similar" message on an empty search, so the team sees exactly what the
+ * buyer searched for. Empty when no filters are applied.
+ */
+export function describeInventorySearch(filters: InventoryFilterState): string[] {
+  const lines: [string, string][] = [
+    ["Condition", titleCaseWord(filters.condition)],
+    ["Make", titleCasePhrase(filters.make)],
+    ["Model", titleCasePhrase(filters.model)],
+    ["Body type", filters.bodyType.join(", ")],
+    ["Fuel", filters.fuelType.join(", ")],
+    ["Drive", filters.driveType.join(", ")],
+    ["Transmission", filters.transmission.join(", ")],
+    ["Colour", filters.bodyColour.join(", ")],
+    ["Type", filters.type.join(", ")],
+    ["Price", rangeText(filters.minPrice, filters.maxPrice, formatAud)],
+    ["Year", rangeText(filters.minYear, filters.maxYear, String)],
+    ["Seats", filters.minSeats !== null ? `${filters.minSeats}+` : ""],
+    ["Keywords", filters.q.trim()],
+  ];
+  return lines
+    .filter(([, value]) => value.trim())
+    .map(([label, value]) => `${label}: ${value}`);
+}
+
 /**
  * Human-readable filter phrase for SRP meta templates (`{filterText}`).
  * e.g. "Hyundai", "used Hyundai", "SUV", "new cars".
