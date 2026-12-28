@@ -1,11 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import type {
-  VehicleVdpAiFeatureItem,
-  VehicleVdpAiSpecRow,
-} from "@/lib/openai/vehicleVdpTypes";
-import { biClass, fallbackIconForFeatureItem } from "@/lib/openai/vehicleVdpDisplayUtils";
+import type { VehicleVdpAiSpecRow } from "@/lib/openai/vehicleVdpTypes";
+
+/**
+ * The icon class is worked out on the server: checking a name needs the full
+ * list of about 2,000 icon names, which should not be sent to every visitor.
+ */
+export interface VdpFeatureTile {
+  label: string;
+  value: string;
+  iconClass: string;
+}
 
 type TabId = "overview" | "features" | "specifications";
 
@@ -25,28 +31,25 @@ function SpecGrid({ rows }: { rows: VehicleVdpAiSpecRow[] }) {
   );
 }
 
-function FeaturesGrid({ items }: { items: VehicleVdpAiFeatureItem[] }) {
+function FeaturesGrid({ items }: { items: VdpFeatureTile[] }) {
   if (!items.length) {
     return <p className="cs-muted mb-0">No features listed for this vehicle.</p>;
   }
   return (
     <div className="row g-3">
-      {items.map((it, i) => {
-        const iconSuf = it.icon || fallbackIconForFeatureItem(it.label, it.value);
-        return (
-          <div key={`${it.label}-${i}`} className="col-md-6">
-            <div className="cs-spec">
-              <span className="cs-icon">
-                <i className={biClass(iconSuf)} aria-hidden />
-              </span>
-              <div>
-                <strong>{it.label}</strong>
-                <div className="cs-muted">{it.value}</div>
-              </div>
+      {items.map((it, i) => (
+        <div key={`${it.label}-${i}`} className="col-md-6">
+          <div className="cs-spec">
+            <span className="cs-icon">
+              <i className={it.iconClass} aria-hidden />
+            </span>
+            <div>
+              <strong>{it.label}</strong>
+              <div className="cs-muted">{it.value}</div>
             </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }
@@ -66,7 +69,7 @@ function FeaturesGrid({ items }: { items: VehicleVdpAiFeatureItem[] }) {
 export interface VdpCarDetailsTabsProps {
   overviewParagraphs: string[];
   carDetailsRows: VehicleVdpAiSpecRow[];
-  featureItems: VehicleVdpAiFeatureItem[];
+  featureItems: VdpFeatureTile[];
   engineTowingRows: VehicleVdpAiSpecRow[];
   /** Specification rows straight from the dealer feed — the authoritative set. */
   feedRows: VehicleVdpAiSpecRow[];

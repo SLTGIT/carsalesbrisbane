@@ -36,6 +36,10 @@ import {
   listingSourcedFeatures,
   listingSourcedSpecRows,
 } from "@/lib/openai/vdp-spec-filter";
+import {
+  biClass,
+  fallbackIconForFeatureItem,
+} from "@/lib/openai/vehicleVdpDisplayUtils";
 
 const VehicleVdpRefInlineEnquiry = dynamic(
   () => import("./VehicleVdpRefInlineEnquiry"),
@@ -387,7 +391,15 @@ export default function VehicleVdpRefPage({
               <VdpCarDetailsTabs
                 overviewParagraphs={ai.overviewParagraphs}
                 carDetailsRows={listingSourcedSpecRows(ai.carDetailsRows)}
-                featureItems={listingSourcedFeatures(ai.featureItems)}
+                featureItems={listingSourcedFeatures(ai.featureItems).map(
+                  ({ label, value, icon }) => ({
+                    label,
+                    value,
+                    iconClass: biClass(
+                      icon || fallbackIconForFeatureItem(label, value),
+                    ),
+                  }),
+                )}
                 engineTowingRows={listingSourcedSpecRows(ai.engineTowingRows)}
                 feedRows={buildFeedSpecRows(snapshot)}
               />

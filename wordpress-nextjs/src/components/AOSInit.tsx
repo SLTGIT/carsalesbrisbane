@@ -1,11 +1,19 @@
 'use client';
 
-import { useEffect } from 'react';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
+import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
+/**
+ * Scroll animations. The library loads only on a desktop page that has
+ * `data-aos` elements; it used to load on every page and every phone.
+ */
 export default function AOSInit() {
+  const pathname = usePathname();
+  const started = useRef(false);
+
   useEffect(() => {
+    if (started.current || !document.querySelector("[data-aos]")) return;
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -15,13 +23,13 @@ export default function AOSInit() {
       return;
     }
 
-    AOS.init({
-      once: true,
-      easing: "ease-out-cubic",
-      duration: 1000,
-      offset: 50,
-    });
-  }, []);
+    started.current = true;
+    import("./startAos")
+      .then(({ startAos }) => startAos())
+      .catch(() => {
+        started.current = false;
+      });
+  }, [pathname]);
 
   return null;
 }
