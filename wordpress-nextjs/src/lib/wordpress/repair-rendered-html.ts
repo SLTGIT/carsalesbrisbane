@@ -73,6 +73,10 @@ function stabilizeMedia(html: string, images?: ContentImageOptions): string {
           attrs,
           "aspect-ratio:16/9;object-fit:cover;width:100%;height:auto",
         );
+        // Still no size: state the 16:9 box the style above draws it in.
+        if (!/\s(?:width|height)\s*=/i.test(attrs)) {
+          attrs += ' width="1600" height="900"';
+        }
       } else if (!/style\s*=/i.test(attrs)) {
         attrs += ' style="max-width:100%;height:auto"';
       }

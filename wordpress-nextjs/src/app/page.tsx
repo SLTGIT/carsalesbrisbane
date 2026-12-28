@@ -22,7 +22,8 @@ import DriveawaySection from "@/components/home/DriveawaySection";
 import VisitUs from "@/components/home/VisitUs";
 import "./[slug]/cms-page.scss";
 
-export const dynamic = "force-dynamic";
+/** Saved for 5 minutes (it shows cars and prices from the dealer feed). */
+export const revalidate = 300;
 
 const HOME_SLUG = "home";
 const HOME_PATH = "/";

@@ -235,6 +235,15 @@ npm start
 
 This project uses Tailwind CSS. Customize the theme in `tailwind.config.ts`.
 
+### Icons
+
+The site ships only the Bootstrap Icons it uses, not all 2,000+. To use a new one:
+
+1. Add its name to `src/styles/icons/icon-names.json`: `main` for icons in the code, `extra` for icons used in WordPress content or picked by the AI car descriptions.
+2. Run `npm run icons` and commit the changed files.
+
+`npm run build` stops with a message if the code uses an icon that is not in the list. It cannot see WordPress content, so add those icons before using them there.
+
 ### API Configuration
 
 Modify API functions in `src/lib/wordpress/api.ts` to add custom endpoints or modify existing ones.

@@ -1,4 +1,5 @@
 import type { DealerVehicle } from "@/types/inventory";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { after } from "next/server";
 import { fetchDealerInventory } from "@/lib/dealer-solutions/fetch-inventory";
 import { dealerVehicleToListing } from "@/lib/inventory/transform";
@@ -22,9 +23,13 @@ export default async function PopularCarTypes() {
     return null;
   }
 
-  after(() => {
-    void warmVehicleVdpCachesForVehicles(featured, { max: featured.length });
-  });
+  // Not during `next build`: the build ends before the AI answers, so every
+  // deploy would pay for copy that is thrown away.
+  if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) {
+    after(() => {
+      void warmVehicleVdpCachesForVehicles(featured, { max: featured.length });
+    });
+  }
 
   return (
     <section id="inventory" className="py-5">

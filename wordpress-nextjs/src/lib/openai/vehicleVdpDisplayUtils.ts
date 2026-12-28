@@ -1,9 +1,10 @@
-import bootstrapIconsJson from "bootstrap-icons/font/bootstrap-icons.json";
+import iconNames from "@/styles/icons/icon-names.json";
 
-/** Names that exist in the loaded Bootstrap Icons webfont (prevents empty glyph boxes). */
-const BOOTSTRAP_ICON_KEYS = new Set(
-  Object.keys(bootstrapIconsJson as Record<string, number>)
-);
+/**
+ * Names that exist in our icon fonts (prevents blank icons). Any other name the
+ * AI picks gets the fallback icon for its label instead.
+ */
+const BOOTSTRAP_ICON_KEYS = new Set([...iconNames.main, ...iconNames.extra]);
 
 /** Bootstrap Icons name only (no `bi-` prefix), lowercase alphanumeric + hyphen. */
 const BI_SAFE = /^[a-z][a-z0-9-]*$/;
@@ -15,7 +16,7 @@ export function sanitizeBiSuffix(raw: string | undefined): string | undefined {
   return t;
 }
 
-/** True if `suffix` (no `bi-` prefix) is shipped in the Bootstrap Icons font. */
+/** True if `suffix` (no `bi-` prefix) is in our icon fonts. */
 export function isKnownBootstrapIconSuffix(suffix: string): boolean {
   return BOOTSTRAP_ICON_KEYS.has(suffix);
 }

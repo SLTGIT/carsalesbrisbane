@@ -18,8 +18,21 @@ function buildDir(): string {
   }
 }
 
+/**
+ * Lets Cloudflare save a page for 5 minutes (like the dealer feed). For pages
+ * Next builds on every request, because of filters, page numbers or live stock.
+ * `stale-while-revalidate` is short on purpose: these pages show prices.
+ */
+const EDGE_CACHE_5_MIN = {
+  key: "Cache-Control",
+  value: "public, s-maxage=300, stale-while-revalidate=60",
+};
+
 const nextConfig: NextConfig = {
   distDir: buildDir(),
+  // Pages Next saves itself (home, blog posts…) tell Cloudflare it may show an
+  // old copy until this age. The default is a year, far too long for prices.
+  expireTime: 3900,
   async redirects() {
     return [
       {
@@ -51,6 +64,15 @@ const nextConfig: NextConfig = {
         // When the platform serves this path through Next, tell crawlers not to index listings.
         source: "/__static/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      { source: "/search/:path*", headers: [EDGE_CACHE_5_MIN] },
+      { source: "/cars/:path*", headers: [EDGE_CACHE_5_MIN] },
+      { source: "/blog", headers: [EDGE_CACHE_5_MIN] },
+      {
+        // Lets `/api/revalidate` clear the pages from Cloudflare without also
+        // clearing images and JS. Same name as in src/lib/cloudflare-purge.ts.
+        source: "/((?!_next/|api/|assets/|__static/).*)",
+        headers: [{ key: "Cache-Tag", value: "csb-html" }],
       },
     ];
   },

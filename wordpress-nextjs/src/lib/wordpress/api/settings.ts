@@ -6,6 +6,7 @@
  * We use the root endpoint instead which is public
  */
 
+import { WORDPRESS_TAG } from '@/lib/cache-tags';
 import { API_URL } from './client';
 
 export type WPCustomSettings = {
@@ -59,7 +60,8 @@ export async function getCustomSettings(): Promise<WPCustomSettings | null> {
     try {
         const rootEndpoint = getApiRootEndpoint();
         const response = await fetch(`${rootEndpoint}/custom/v1/settings`, {
-            next: { revalidate: 300 },
+            // Read by every page, so this is also the longest any page is saved.
+            next: { revalidate: 3600, tags: [WORDPRESS_TAG] },
         });
 
         if (!response.ok) {

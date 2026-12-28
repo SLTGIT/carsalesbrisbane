@@ -45,7 +45,15 @@ import { fetchDealerInventory } from "@/lib/dealer-solutions/fetch-inventory";
 import SoldVehicleView from "@/components/vehicles/SoldVehicleView";
 import "./vdp-ref.scss";
 
-/** Align with dealer inventory (5 min); VDP meta templates refresh faster via `vdp-meta` cache tag. */
+/**
+ * Align with dealer inventory (5 min); VDP meta templates refresh faster via `vdp-meta` cache tag.
+ *
+ * Do not add `generateStaticParams` here. Next would then save each car page
+ * and show the first visitor the old copy however old it is: a sold car or an
+ * old price, days later. It would also break the page (500), because
+ * not-found.tsx reads headers(). Cloudflare saves these pages for 5 minutes
+ * instead; see `headers()` in next.config.ts.
+ */
 export const revalidate = 300;
 
 interface VehicleDetailPageProps {

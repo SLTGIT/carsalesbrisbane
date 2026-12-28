@@ -32,7 +32,7 @@ export default function HeaderNavbar() {
               A Statewide Auto Group Digital Showroom
             </small>
           </span> */}
-          <img src="/assets/images/carsalesbrisbane_logo.webp" alt="Car Sales Brisbane" width={150} className="img-fluid rounded-3" />
+          <img src="/assets/images/carsalesbrisbane_logo.webp" alt="Car Sales Brisbane" width={150} height={59} className="img-fluid rounded-3" />
         </Link>
         <button
           className="navbar-toggler"

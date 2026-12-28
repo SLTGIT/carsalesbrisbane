@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { VehicleVdpAiSpecRow } from "@/lib/openai/vehicleVdpTypes";
 
 /**
- * The icon class is worked out on the server: checking a name needs the full
- * list of about 2,000 icon names, which should not be sent to every visitor.
+ * The icon class is worked out on the server: checking a name needs the list
+ * of icon names, which should not be sent to every visitor.
  */
 export interface VdpFeatureTile {
   label: string;
@@ -89,6 +89,16 @@ export default function VdpCarDetailsTabs({
   feedRows,
 }: VdpCarDetailsTabsProps) {
   const [active, setActive] = useState<TabId>("overview");
+
+  // Most Features icons are in the second icon font (see styles/icons), which
+  // the browser fetches only once that tab is open. Fetch it after the page has
+  // loaded instead, so the icons are there at once. \uf56d is the "snow" icon.
+  useEffect(() => {
+    const font = getComputedStyle(document.body).getPropertyValue(
+      "--font-icons-extra",
+    );
+    document.fonts?.load(`1em ${font}`, "\uf56d").catch(() => {});
+  }, []);
 
   return (
     <section className="cs-card p-4 p-lg-5 mb-4 vdp-ref-car-details" id="car-details">

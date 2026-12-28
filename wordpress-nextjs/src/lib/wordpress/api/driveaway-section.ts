@@ -2,6 +2,7 @@
  * Driveaway section — custom REST API (/custom/v1/driveaway-section)
  */
 
+import { WORDPRESS_TAG } from "@/lib/cache-tags";
 import { API_URL } from "./client";
 
 export type DriveawaySectionItem = {
@@ -27,7 +28,7 @@ export async function getDriveawaySection(): Promise<DriveawaySectionData | null
   try {
     const rootEndpoint = getApiRootEndpoint();
     const response = await fetch(`${rootEndpoint}/custom/v1/driveaway-section`, {
-      next: { revalidate: 300 },
+      next: { revalidate: 300, tags: [WORDPRESS_TAG] },
     });
 
     if (!response.ok) {

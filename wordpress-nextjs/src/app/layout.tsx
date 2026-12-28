@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap-icons/font/bootstrap-icons.css";
+import "@/styles/icons/icons.css";
 import "@/styles/globals.scss";
 import { Manrope } from "next/font/google";
 import { Layout } from "@/components/layout";
@@ -15,6 +15,7 @@ import {
   normalizePublicSiteBase,
 } from "@/lib/site-url";
 import { getCustomSettings } from "@/lib/wordpress/api/settings";
+import { iconFontClassName } from "@/styles/icons/icon-fonts";
 
 // export const dynamic = 'force-dynamic';
 
@@ -94,8 +95,8 @@ export default async function RootLayout({
     customSettings?.google_analytics_id || FALLBACK_GA_MEASUREMENT_ID;
 
   return (
-    <html lang="en">
-      <body className={manrope.className}>
+    <html lang="en-AU">
+      <body className={`${manrope.className} ${iconFontClassName}`}>
         {/*
           Tracking runs in two steps. The small inline scripts run early and only
           queue: page views and events (e.g. vdp_view) wait in dataLayer. The

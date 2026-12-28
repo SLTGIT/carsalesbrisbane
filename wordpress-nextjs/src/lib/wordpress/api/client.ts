@@ -3,7 +3,14 @@
  * Core client configuration and fetch utilities
  */
 
+import { WORDPRESS_TAG } from '@/lib/cache-tags';
+
 const API_URL = process.env.NEXT_PUBLIC_WORDPRESS_API_URL || process.env.WORDPRESS_API_URL || '';
+
+/** Marks a request as WordPress content, so a WordPress edit can clear it. */
+function withWordPressTag(next: RequestInit['next']): RequestInit['next'] {
+    return { ...next, tags: [WORDPRESS_TAG, ...(next?.tags ?? [])] };
+}
 
 /**
  * Construct full API URL from endpoint
@@ -32,6 +39,7 @@ export async function fetchAPI<T>(endpoint: string, options: RequestInit = {}): 
 
     const response = await fetch(url, {
         ...options,
+        next: withWordPressTag(options.next),
         headers: {
             ...headers,
             ...(options.headers as Record<string, string>),
@@ -68,6 +76,7 @@ export async function fetchAPIWithMeta<T>(
 
     const response = await fetch(url, {
         ...options,
+        next: withWordPressTag(options.next),
         headers: {
             ...headers,
             ...(options.headers as Record<string, string>),

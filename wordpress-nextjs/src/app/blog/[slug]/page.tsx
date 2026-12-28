@@ -24,7 +24,13 @@ import {
 import "./blog-details.css";
 import { BlogPostScrollToBreadcrumb } from "./BlogPostScrollToBreadcrumb";
 
+/** Saved for up to an hour; a WordPress edit clears it (`/api/revalidate`). */
 export const revalidate = 3600;
+
+/** Needed for `revalidate` to work here: posts are saved on their first visit. */
+export function generateStaticParams() {
+  return [];
+}
 
 interface BlogPostProps {
   params: Promise<{

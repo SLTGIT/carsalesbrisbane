@@ -18,7 +18,13 @@ import { cmsSrpMetadataForSlug } from "@/lib/cms-srp/render-cms-srp-search";
 import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
 import "./cms-page.scss";
 
-export const dynamic = "force-dynamic";
+/** Saved for up to an hour; a WordPress edit clears it (`/api/revalidate`). */
+export const revalidate = 3600;
+
+/** Needed for `revalidate` to work here: pages are saved on their first visit. */
+export function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{
