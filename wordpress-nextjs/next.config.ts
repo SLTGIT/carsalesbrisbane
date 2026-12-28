@@ -22,6 +22,10 @@ function buildDir(): string {
  * Lets Cloudflare save a page for 5 minutes (like the dealer feed). For pages
  * Next builds on every request, because of filters, page numbers or live stock.
  * `stale-while-revalidate` is short on purpose: these pages show prices.
+ *
+ * Next adds this header to every answer for these paths. Error pages and the
+ * data for clicks inside the site must not be saved, so they lose it again in
+ * src/lib/shared-cache-guard.ts.
  */
 const EDGE_CACHE_5_MIN = {
   key: "Cache-Control",

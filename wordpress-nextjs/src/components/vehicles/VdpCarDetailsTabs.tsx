@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { onFirstInteraction } from "@/lib/first-interaction";
 import type { VehicleVdpAiSpecRow } from "@/lib/openai/vehicleVdpTypes";
 
 /**
@@ -91,14 +92,20 @@ export default function VdpCarDetailsTabs({
   const [active, setActive] = useState<TabId>("overview");
 
   // Most Features icons are in the second icon font (see styles/icons), which
-  // the browser fetches only once that tab is open. Fetch it after the page has
-  // loaded instead, so the icons are there at once. \uf56d is the "snow" icon.
-  useEffect(() => {
-    const font = getComputedStyle(document.body).getPropertyValue(
-      "--font-icons-extra",
-    );
-    document.fonts?.load(`1em ${font}`, "\uf56d").catch(() => {});
-  }, []);
+  // the browser fetches only once that tab is open. Fetch it when the visitor
+  // first touches the page instead, so the icons are there at once. Not with
+  // the page itself: PageSpeed then reports the font ("Font display"), because
+  // it loads while the page is still opening. \uf56d is the "snow" icon.
+  useEffect(
+    () =>
+      onFirstInteraction(() => {
+        const font = getComputedStyle(document.body).getPropertyValue(
+          "--font-icons-extra",
+        );
+        document.fonts?.load(`1em ${font}`, "\uf56d").catch(() => {});
+      }),
+    [],
+  );
 
   return (
     <section className="cs-card p-4 p-lg-5 mb-4 vdp-ref-car-details" id="car-details">

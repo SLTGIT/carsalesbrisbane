@@ -6,6 +6,7 @@ import "@/styles/globals.scss";
 import { Manrope } from "next/font/google";
 import { Layout } from "@/components/layout";
 import { ClientImports } from "@/components/ClientImports";
+import DealerDrivePixel from "@/components/analytics/DealerDrivePixel";
 import GtmNoscript from "@/components/analytics/GtmNoscript";
 import {
   FAVICON_PATH,
@@ -162,10 +163,8 @@ export default async function RootLayout({
             };
           `}
         </Script>
-        <Script
-          src="https://dealerdrive.us/static/pixel/dd-pixel.js?v=3"
-          strategy="lazyOnload"
-        />
+        {/* Starts the pixel when the visitor first does something (at once for an ad visit). The reasons are in the component. */}
+        <DealerDrivePixel />
         {/* DealerDrive website chat (same assistant as Drive Engage). Loaded last so it never slows the page. */}
         <Script
           src="https://dealerdrive.us/api/v1/chatbot/embed.js?key=8TM0gXYI-L35ilujfs9PrrDAeaAQta8s"
