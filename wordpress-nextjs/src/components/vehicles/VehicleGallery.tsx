@@ -40,13 +40,17 @@ interface VehicleGalleryProps {
   featuredImage: string;
   galleryImages: VehicleImage[];
   title: string;
+  /** Start of every photo's alt text, e.g. "2016 Ford Ranger XLT". */
+  photoName: string;
 }
 
 export default function VehicleGallery({
   featuredImage,
   galleryImages,
   title,
+  photoName,
 }: VehicleGalleryProps) {
+  const photoAlt = (i: number) => `${photoName} – photo ${i + 1}`;
   const allImages = [
     { url: featuredImage, alt: title },
     ...galleryImages.map((img) => ({ url: img.large, alt: img.alt || title })),
@@ -214,7 +218,7 @@ export default function VehicleGallery({
             <Image
               key={selectedImage}
               src={selectedImage}
-              alt={`${title} — photo ${index + 1} of ${allImages.length}`}
+              alt={photoAlt(index)}
               fill
               className="vehicle-gallery__stage-img"
               sizes="(max-width: 575px) 100vw, (max-width: 991px) 92vw, 58vw"
@@ -322,7 +326,7 @@ export default function VehicleGallery({
               <span className="vehicle-gallery__grid-thumb-frame">
                 <Image
                   src={image.url}
-                  alt=""
+                  alt={photoAlt(i)}
                   fill
                   className="vehicle-gallery__grid-thumb-img"
                   sizes="(max-width: 576px) 22vw, 12vw"
@@ -350,7 +354,7 @@ export default function VehicleGallery({
                   >
                     <Image
                       src={image.url}
-                      alt=""
+                      alt={photoAlt(GRID_THUMB_MAX + i)}
                       fill
                       className="vehicle-gallery__grid-more-img"
                       sizes="6vw"
@@ -420,7 +424,7 @@ export default function VehicleGallery({
                     <Image
                       key={`lb-${selectedImage}`}
                       src={selectedImage}
-                      alt={`${title} — ${index + 1} of ${allImages.length}`}
+                      alt={photoAlt(index)}
                       width={1200}
                       height={900}
                       className="vehicle-gallery__lightbox-img"
@@ -464,7 +468,7 @@ export default function VehicleGallery({
                       >
                         <Image
                           src={image.url}
-                          alt=""
+                          alt={photoAlt(i)}
                           width={112}
                           height={84}
                           className="vehicle-gallery__lightbox-thumb-img"

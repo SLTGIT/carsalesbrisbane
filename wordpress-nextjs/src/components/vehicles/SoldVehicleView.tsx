@@ -13,6 +13,8 @@ export type SoldVehicleViewProps = {
   variantLine: string;
   featuredImage: string;
   galleryImages: VehicleImage[];
+  /** Short car name for photo alt text, e.g. "2016 Ford Ranger XLT". */
+  photoName: string;
   specs: { label: string; value: string }[];
   enquiryItem: VehicleEnquiryItemPayload;
   similarItems: SimilarCarItem[];
@@ -36,6 +38,7 @@ export default function SoldVehicleView({
   variantLine,
   featuredImage,
   galleryImages,
+  photoName,
   specs,
   enquiryItem,
   similarItems,
@@ -78,6 +81,7 @@ export default function SoldVehicleView({
                   featuredImage={featuredImage}
                   galleryImages={galleryImages}
                   title={`${name} (sold)`}
+                  photoName={`${photoName} (sold)`}
                 />
               ) : null}
             </div>

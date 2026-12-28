@@ -76,7 +76,7 @@ export default function VdpRecentlyViewed({ current }: { current: ViewedVehicle 
                 // Feed photos come from a third-party host; a plain img keeps
                 // this off the image optimiser for a small thumbnail.
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={v.image} alt="" loading="lazy" width={96} height={64} />
+                <img src={v.image} alt={v.title} loading="lazy" width={96} height={64} />
               ) : (
                 <span className="vdp-ref-recent__noimg" aria-hidden />
               )}

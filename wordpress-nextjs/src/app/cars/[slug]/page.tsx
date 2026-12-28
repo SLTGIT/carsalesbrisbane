@@ -10,6 +10,7 @@ import { dealerVehicleToListing } from "@/lib/inventory/transform";
 import {
   vehicleCardPrimaryLine,
   vehicleCardTrimLine,
+  vehiclePhotoName,
 } from "@/lib/inventory/card-display";
 import { buildVehicleSlug } from "@/lib/inventory/slug";
 import {
@@ -259,6 +260,7 @@ export default async function VehicleDetailPage({
         featuredImage={featured}
         galleryImages={galleryImages}
         listingTitle={listing.title}
+        photoName={vehiclePhotoName(listing)}
         showDriveAway={Boolean(
           listing.show_drive_away && listing.drive_away_price
         )}
@@ -330,6 +332,7 @@ async function renderSoldVehicle(v: DealerVehicle) {
       variantLine={vehicleCardTrimLine(listing)}
       featuredImage={featured}
       galleryImages={galleryImages}
+      photoName={vehiclePhotoName(listing)}
       specs={specs}
       enquiryItem={{
         image: absoluteAssetUrl(featured, shareUrl),

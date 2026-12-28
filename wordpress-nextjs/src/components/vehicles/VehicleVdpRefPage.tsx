@@ -189,6 +189,8 @@ export interface VehicleVdpRefPageProps {
   featuredImage: string;
   galleryImages: VehicleImage[];
   listingTitle: string;
+  /** Short car name for photo alt text, e.g. "2016 Ford Ranger XLT". */
+  photoName: string;
   showDriveAway: boolean;
   priceMain: string;
   priceCaption: string;
@@ -220,6 +222,7 @@ export default function VehicleVdpRefPage({
   featuredImage,
   galleryImages,
   listingTitle,
+  photoName,
   showDriveAway,
   priceMain,
   priceCaption,
@@ -368,6 +371,7 @@ export default function VehicleVdpRefPage({
                     featuredImage={featuredImage}
                     galleryImages={galleryImages}
                     title={listingTitle}
+                    photoName={photoName}
                   />
                 ) : (
                   <div className="cs-card p-5 text-center cs-muted">

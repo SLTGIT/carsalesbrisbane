@@ -137,6 +137,17 @@ export function vehicleCardPrimaryLine(listing: VehicleListing): string {
 }
 
 /**
+ * Short name for photo alt text: year, make, model and variant, e.g.
+ * "2016 Ford Ranger XLT". Leaves out the series code ("PX MkII"), which says
+ * nothing about the picture. A car without a known variant gets the first three.
+ */
+export function vehiclePhotoName(listing: VehicleListing): string {
+  return [vehicleCardPrimaryLine(listing), listing.badge?.trim()]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/**
  * Card second line: the variant — badge then series, e.g. "Sport KG2WLA".
  *
  * Both come pre-separated from the name parser. A record the parser could not
