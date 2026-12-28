@@ -1,10 +1,13 @@
 import { repairWpRenderedHtml } from "@/lib/wordpress/repair-rendered-html";
+import type { ContentImageOptions } from "@/lib/wordpress/content-images";
 import type { ComponentPropsWithoutRef, ElementType } from "react";
 
 type WpRenderedHtmlProps = {
   html: string;
   as?: ElementType;
   className?: string;
+  /** Serve WordPress upload images resized through /_next/image. */
+  images?: ContentImageOptions;
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "dangerouslySetInnerHTML">;
 
 /**
@@ -15,9 +18,10 @@ export default function WpRenderedHtml({
   html,
   as: Tag = "div",
   className,
+  images,
   ...rest
 }: WpRenderedHtmlProps) {
-  const repaired = repairWpRenderedHtml(html.trim());
+  const repaired = repairWpRenderedHtml(html.trim(), { images });
   if (!repaired) return null;
 
   const mergedClassName = ["cms-rendered-content", className]

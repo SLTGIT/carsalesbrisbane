@@ -10,7 +10,19 @@
  *   those so paragraphs flow as normal wrapped text (use real `<p>` blocks in WP).
  * - Strip AOS attributes (opacity:0 before init causes CLS on mobile).
  * - Stabilise images/iframes missing dimensions.
+ * - With `images`, serve our WordPress uploads through the Next.js image
+ *   optimizer (see content-images.ts).
  */
+import {
+  IMG_OR_COMMENT,
+  optimizeContentImageAttrs,
+  type ContentImageOptions,
+} from "./content-images";
+
+export type RepairWpRenderedHtmlOptions = {
+  images?: ContentImageOptions;
+};
+
 const ENCODED_CLOSE_A = /&lt;\s*\/\s*a\s*&gt;/gi;
 const ENCODED_CLOSE_SPAN = /&lt;\s*\/\s*span\s*&gt;/gi;
 const BR_TAG = /<br\s*\/?>/gi;
@@ -28,22 +40,29 @@ function appendStyleAttr(attrs: string, rules: string): string {
   return `${attrs} style="${rules}"`;
 }
 
-function stabilizeMedia(html: string): string {
+function stabilizeMedia(html: string, images?: ContentImageOptions): string {
   let firstImage = true;
 
   return html
     .replace(AOS_ATTR, "")
-    .replace(/<img\b([^>]*?)>/gi, (_match, rawAttrs: string) => {
-      let attrs = rawAttrs;
-      const hasWidth = /\bwidth\s*=\s*["']?\d+/i.test(attrs);
-      const hasHeight = /\bheight\s*=\s*["']?\d+/i.test(attrs);
+    .replace(IMG_OR_COMMENT, (match: string, rawAttrs: string | undefined) => {
+      if (rawAttrs === undefined) return match; // an HTML comment
+      const isFirstImage = firstImage;
+      firstImage = false;
+
+      // Decided on the tag as WordPress sent it, so width/height filled in by
+      // `images` do not change how the image is laid out.
+      const hasWidth = /\bwidth\s*=\s*["']?\d+/i.test(rawAttrs);
+      const hasHeight = /\bheight\s*=\s*["']?\d+/i.test(rawAttrs);
+      let attrs = images
+        ? optimizeContentImageAttrs(rawAttrs, isFirstImage, images)
+        : rawAttrs;
 
       if (!/\bloading\s*=/i.test(attrs) && !/\bfetchpriority\s*=/i.test(attrs)) {
-        attrs += firstImage
+        attrs += isFirstImage
           ? ' fetchpriority="high"'
           : ' loading="lazy"';
       }
-      firstImage = false;
 
       if (!/\bdecoding\s*=/i.test(attrs)) {
         attrs += ' decoding="async"';
@@ -72,7 +91,10 @@ function stabilizeMedia(html: string): string {
     });
 }
 
-export function repairWpRenderedHtml(html: string): string {
+export function repairWpRenderedHtml(
+  html: string,
+  options: RepairWpRenderedHtmlOptions = {},
+): string {
   if (!html) return html;
   let out = html;
   out = out.replace(/&amp;lt;\s*\/\s*a\s*&amp;gt;/gi, "</a>");
@@ -80,6 +102,6 @@ export function repairWpRenderedHtml(html: string): string {
   out = out.replace(ENCODED_CLOSE_A, "</a>");
   out = out.replace(ENCODED_CLOSE_SPAN, "");
   out = out.replace(BR_TAG, " ");
-  out = stabilizeMedia(out);
+  out = stabilizeMedia(out, options.images);
   return out;
 }

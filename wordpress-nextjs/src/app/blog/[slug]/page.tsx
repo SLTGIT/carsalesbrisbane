@@ -6,6 +6,10 @@ import BlogShareButton from "@/components/blog/BlogShareButton";
 import RelatedPostsSidebar from "@/components/blog/RelatedPostsSidebar";
 import type { WPPost } from "@/types/wordpress";
 import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
+import {
+  mediaDimensions,
+  type ContentImageOptions,
+} from "@/lib/wordpress/content-images";
 import { getAcfSeoCopy, getMetadata } from "@/lib/wordpress/seo";
 import { getCurrentUrlAndRoute, mergeSiteUrlMetadata } from "@/lib/site-url";
 import JsonLd from "@/components/JsonLd";
@@ -29,6 +33,13 @@ interface BlogPostProps {
 }
 
 const RELATED_POSTS_LIMIT = 4;
+
+/**
+ * How wide images in the post show: the col-lg-8 column of a Bootstrap
+ * .container with row g-5. Lets the browser pick a small copy on phones.
+ */
+const POST_IMAGE_SIZES =
+  "(min-width: 1400px) 848px, (min-width: 1200px) 728px, (min-width: 992px) 608px, (min-width: 768px) 696px, (min-width: 576px) 516px, calc(100vw - 24px)";
 
 async function getRelatedPosts(current: WPPost): Promise<WPPost[]> {
   const fetchAndFilter = async (categories?: number[]) => {
@@ -93,6 +104,14 @@ export default async function BlogPost({ params }: BlogPostProps) {
       : "";
   const relatedPosts = await getRelatedPosts(post);
 
+  // Post images are served resized. The first one is the main image on screen
+  // (what PageSpeed times as LCP), so it loads at once with high priority.
+  const postImages: ContentImageOptions = {
+    sizes: POST_IMAGE_SIZES,
+    priorityFirstImage: !/<img\b/i.test(heroHtml),
+    dimensions: mediaDimensions(featuredImage),
+  };
+
   const blogPostingLd = blogPostingJsonLd({
     headline,
     alternativeHeadline: seoTitle,
@@ -155,7 +174,10 @@ export default async function BlogPost({ params }: BlogPostProps) {
                 >
                   {headline}
                 </h1>
-                <WpRenderedHtml html={post.content.rendered} />
+                <WpRenderedHtml
+                  html={post.content.rendered}
+                  images={postImages}
+                />
               </article>
             </div>
             <div className="col-lg-4">
