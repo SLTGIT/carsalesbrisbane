@@ -96,11 +96,22 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={manrope.className}>
+        {/*
+          Tracking runs in two steps. The small inline scripts run early and only
+          queue: page views and events (e.g. vdp_view) wait in dataLayer. The
+          large files load after the page (lazyOnload) and send what is queued,
+          so they do not compete with the page while it opens. Do not delay the
+          inline scripts: without gtag() those early events never reach GA4.
+          async={false} keeps the three Google files running in this order. If
+          Tag Manager runs before gtag.js, the queued vdp_view is lost for the
+          Analytics ID that is also in the container.
+        */}
         {gaMeasurementId ? (
           <>
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`}
-              strategy="afterInteractive"
+              strategy="lazyOnload"
+              async={false}
             />
             <Script id="ga4-script" strategy="afterInteractive">
               {`
@@ -113,7 +124,8 @@ export default async function RootLayout({
 
             <Script
               src={`https://www.googletagmanager.com/gtag/js?id=${ADDITIONAL_GA_MEASUREMENT_IDS}`}
-              strategy="afterInteractive"
+              strategy="lazyOnload"
+              async={false}
             />
             <Script id="additional-ga4-script" strategy="afterInteractive">
               {`
@@ -129,13 +141,15 @@ export default async function RootLayout({
           <>
             <Script id="gtm-script" strategy="afterInteractive">
               {`
-                (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-                new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-                j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-                'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-                })(window,document,'script','dataLayer','${gtmId}');
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
               `}
             </Script>
+            <Script
+              src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}
+              strategy="lazyOnload"
+              async={false}
+            />
             <GtmNoscript gtmId={gtmId} />
           </>
         ) : null}
@@ -149,7 +163,7 @@ export default async function RootLayout({
         </Script>
         <Script
           src="https://dealerdrive.us/static/pixel/dd-pixel.js?v=3"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         {/* DealerDrive website chat (same assistant as Drive Engage). Loaded last so it never slows the page. */}
         <Script
