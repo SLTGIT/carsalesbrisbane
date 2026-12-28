@@ -172,6 +172,16 @@
   margin-top: 2rem;
 }
 
+/* Links in the text and answers: site links are otherwise plain text colour. */
+.srp-seo__content a,
+.srp-seo__faq-a a {
+  color: var(--cs-primary-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.srp-seo__content h2,
+.srp-seo__content h3,
 .srp-seo__faqs-title {
   font-size: 1.35rem;
   font-weight: 700;
