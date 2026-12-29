@@ -56,7 +56,7 @@ define( 'AUTH_SALT',        ']8U-pOGc/iYi%F9ZA<3%];y|{-R;m[MgjwdGNL/*og:B2Ezi,b<
 define( 'SECURE_AUTH_SALT', '{-~z7P$Y3;pD4Qu(2z/k2C+`6/vV.:=o~&oEWA wPOHk>d9_F~ts8yD_?bd2>:KR' );
 define( 'LOGGED_IN_SALT',   '1X,M2V07|*(7S 42M<G9N-{6:mx!%I0>;B}fa(L<#?9#+v(b)FMkRJ^gU7^wgCYB' );
 define( 'NONCE_SALT',       '=Q6`3*1$K,b0U|A*n>`53Sjoh:]O%*L&#Jq]ZR=}-`(.ln^]`Kd1i1%^YwmuKZYM' );
-
+define('CSB_REVALIDATE_SECRET', 'csbsltham@4849');
 /**#@-*/
 
 /**
