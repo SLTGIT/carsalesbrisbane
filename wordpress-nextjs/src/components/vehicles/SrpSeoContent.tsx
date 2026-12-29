@@ -2,9 +2,10 @@ import WpRenderedHtml from "@/components/cms/WpRenderedHtml";
 import type { CmsSrpFaq } from "@/lib/cms-srp/cms-srp-page";
 
 /**
- * Custom SRP page copy below the car listing: the "SEO Content" field, then
- * the FAQ repeater. FAQs use <details>, so every answer is in the HTML (for
- * Google and the FAQPage JSON-LD) while staying collapsed for buyers.
+ * Custom SRP page copy below the car listing: a card with the "SEO Content"
+ * field, then a card with the FAQ repeater. FAQs use <details>, so every answer
+ * is in the HTML (for Google and the FAQPage JSON-LD) while staying collapsed
+ * for buyers.
  */
 export default function SrpSeoContent({
   html,

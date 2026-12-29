@@ -159,66 +159,211 @@
 }
 
 /*
-  Custom SRP page: "SEO Content" + FAQs below the car listing.
+  Custom SRP page: "SEO Content" + FAQs, as cards under the car list. They sit
+  in the results column, so they line up with the cars and the filters stay
+  beside them. The FAQ rows match the car page (.vdp-ref-faq-* in vdp-ref.scss).
 */
-.srp-seo {
-  margin-top: 2.5rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--cs-line);
-  max-width: 860px;
+.inventory-srp-results {
+  min-width: 0;
 }
 
-.srp-seo__content + .srp-seo__faqs {
-  margin-top: 2rem;
+.srp-seo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.srp-seo__content,
+.srp-seo__faqs {
+  padding: 2.5rem;
+  border: 1px solid var(--cs-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
+  color: var(--cs-ink);
+  overflow-wrap: anywhere;
+}
+
+/* WordPress text: whatever the editor adds has to stay inside the card. */
+.srp-seo__content {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.srp-seo__content > :first-child {
+  margin-top: 0;
+}
+
+.srp-seo__content > :last-child {
+  margin-bottom: 0;
+}
+
+.srp-seo__content h2,
+.srp-seo__faqs-title {
+  margin: 0 0 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.srp-seo__content h2 {
+  margin: 2rem 0 0.75rem;
+}
+
+.srp-seo__content h3,
+.srp-seo__content h4 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.srp-seo__content p,
+.srp-seo__content ul,
+.srp-seo__content ol {
+  margin: 0 0 1rem;
+}
+
+/* The site resets list bullets; bring them back for text lists. */
+.srp-seo :is(ul, ol) {
+  padding-left: 1.35rem;
+}
+
+.srp-seo ul {
+  list-style: disc;
+}
+
+.srp-seo ol {
+  list-style: decimal;
+}
+
+.srp-seo li {
+  list-style: inherit;
+}
+
+.srp-seo li > :is(ul, ol) {
+  margin-bottom: 0;
+}
+
+.srp-seo :is(img, iframe, video) {
+  max-width: 100%;
+}
+
+.srp-seo img {
+  height: auto;
+}
+
+/* Wide tables scroll sideways inside the card instead of splitting words. */
+.srp-seo table {
+  display: block;
+  max-width: 100%;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  overflow-wrap: normal;
+}
+
+.srp-seo :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cs-line);
 }
 
 /* Links in the text and answers: site links are otherwise plain text colour. */
-.srp-seo__content a,
-.srp-seo__faq-a a {
+.srp-seo a {
   color: var(--cs-primary-dark);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.srp-seo__content h2,
-.srp-seo__content h3,
-.srp-seo__faqs-title {
-  font-size: 1.35rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
+/* Keep phone numbers on one line. */
+.srp-seo a[href^="tel:"] {
+  white-space: nowrap;
 }
 
 .srp-seo__faq {
-  border-bottom: 1px solid var(--cs-line);
+  padding: 1rem 0;
+  border-top: 1px solid var(--cs-line);
+}
+
+.srp-seo__faq:last-child {
+  padding-bottom: 0;
 }
 
 .srp-seo__faq-q {
-  cursor: pointer;
-  padding: 0.9rem 0;
-  font-weight: 600;
-  list-style: none;
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
 }
 
 .srp-seo__faq-q::-webkit-details-marker {
   display: none;
 }
 
+.srp-seo__faq-q:focus-visible {
+  outline: 2px solid var(--cs-primary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
 .srp-seo__faq-q::after {
-  content: "+";
-  font-weight: 700;
-  color: var(--cs-muted);
+  content: "";
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.25rem;
+  border-right: 2px solid var(--cs-primary);
+  border-bottom: 2px solid var(--cs-primary);
+  transform: rotate(45deg);
+  transition: transform 0.2s ease;
 }
 
 .srp-seo__faq[open] .srp-seo__faq-q::after {
-  content: "–";
+  margin-top: 0.2rem;
+  transform: rotate(225deg);
 }
 
 .srp-seo__faq-a {
-  padding: 0 0 1rem;
+  padding-bottom: 0.35rem;
   color: var(--cs-muted);
+  line-height: 1.55;
+}
+
+.srp-seo__faq-a > * {
+  margin: 0.5rem 0 0;
+}
+
+@media (max-width: 991px) {
+  .srp-seo__content,
+  .srp-seo__faqs {
+    padding: 1.5rem;
+  }
+}
+
+@media (max-width: 575px) {
+  .srp-seo {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+
+  .srp-seo__content,
+  .srp-seo__faqs {
+    padding: 1.25rem 1rem;
+    border-radius: 10px;
+  }
+
+  .srp-seo__content h2,
+  .srp-seo__faqs-title {
+    font-size: 1.3rem;
+  }
+
+  .srp-seo__faq-q {
+    padding: 0.75rem 0;
+    font-size: 0.95rem;
+  }
 }
 
 /*

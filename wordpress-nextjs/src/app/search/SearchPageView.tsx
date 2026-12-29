@@ -342,47 +342,49 @@ export default async function SearchPageView({
           <div className="inventory-srp-layout">
             <InventoryFiltersSidebar facets={facets} bounds={bounds} />
 
-            <div className="inventory-srp-main">
-              <InventoryToolbar
-                total={sorted.length}
-                sort={effectiveFilters.sort}
-                notFoundLabel={effectiveNotFoundLabel}
-              />
+            <div className="inventory-srp-results">
+              <div className="inventory-srp-main">
+                <InventoryToolbar
+                  total={sorted.length}
+                  sort={effectiveFilters.sort}
+                  notFoundLabel={effectiveNotFoundLabel}
+                />
 
-              <InventorySearchBar />
+                <InventorySearchBar />
 
-              <SrpFinanceBanner />
+                <SrpFinanceBanner />
 
-              {sorted.length === 0 ? (
-                <>
-                  {all.length === 0 ? (
-                    <p className="inventory-empty-feed">
-                      No vehicles loaded. If you are the site owner, set{" "}
-                      <code>DEALER_SOLUTIONS_INVENTORY_URL</code>,{" "}
-                      <code>DEALER_SOLUTIONS_USER</code>, and{" "}
-                      <code>DEALER_SOLUTIONS_PASSWORD</code> in{" "}
-                      <code>.env</code>.
-                    </p>
-                  ) : null}
-                  <InventoryEmptyState
-                    filters={effectiveFilters}
-                    chips={quickChips}
-                  />
-                </>
-              ) : (
-                <>
-                  <InventorySrpVehicleGrid listings={listings} />
-                  <InventoryPagination
-                    filters={effectiveFilters}
-                    totalPages={totalPages}
-                    listingBasePathname={listingBasePathname ?? null}
-                  />
-                </>
-              )}
+                {sorted.length === 0 ? (
+                  <>
+                    {all.length === 0 ? (
+                      <p className="inventory-empty-feed">
+                        No vehicles loaded. If you are the site owner, set{" "}
+                        <code>DEALER_SOLUTIONS_INVENTORY_URL</code>,{" "}
+                        <code>DEALER_SOLUTIONS_USER</code>, and{" "}
+                        <code>DEALER_SOLUTIONS_PASSWORD</code> in{" "}
+                        <code>.env</code>.
+                      </p>
+                    ) : null}
+                    <InventoryEmptyState
+                      filters={effectiveFilters}
+                      chips={quickChips}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <InventorySrpVehicleGrid listings={listings} />
+                    <InventoryPagination
+                      filters={effectiveFilters}
+                      totalPages={totalPages}
+                      listingBasePathname={listingBasePathname ?? null}
+                    />
+                  </>
+                )}
+              </div>
+
+              <SrpSeoContent html={seoContentHtml} faqs={faqs} />
             </div>
           </div>
-
-          <SrpSeoContent html={seoContentHtml} faqs={faqs} />
         </div>
       </div>
     </InventorySearchUrlProvider>
